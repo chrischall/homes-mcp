@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.2.1](https://github.com/chrischall/homes-mcp/compare/v2.2.0...v2.2.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn ([#298](https://github.com/chrischall/homes-mcp/issues/298)) ([f312158](https://github.com/chrischall/homes-mcp/commit/f312158171483818dba12c0387ba2db2e78f0aaf))
+* **deps:** bump the production-dependencies group with 2 updates ([#290](https://github.com/chrischall/homes-mcp/issues/290)) ([6a6b6b4](https://github.com/chrischall/homes-mcp/commit/6a6b6b497d740d80d5c4738546714d9db329bc23))
+* **deps:** bump the production-dependencies group with 2 updates ([#292](https://github.com/chrischall/homes-mcp/issues/292)) ([ccc7a49](https://github.com/chrischall/homes-mcp/commit/ccc7a490fae68eab366c6dac0f96db786b979e68))
+
 ## [2.2.0](https://github.com/chrischall/homes-mcp/compare/v2.1.11...v2.2.0) (2026-11-04)
 
 
