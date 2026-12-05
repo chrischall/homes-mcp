@@ -28,6 +28,14 @@ import { createTestHarness, parseToolResult } from '../helpers.js';
 // is that shape verbatim, so the stub carries the `session` block the
 // shared healthcheck projects into `session_state` / `pending_pair_code` /
 // `extension_connected`.
+// The advisory fields fetchproxy 3.x added to the session block (#418 / #460):
+// nothing reported, as a freshly linked extension would.
+const SESSION_EXTRAS = {
+  unavailableCapabilities: [],
+  features: [],
+  platform: null,
+} satisfies Partial<BridgeStatus['session']>;
+
 const DEFAULT_STATUS: BridgeStatus = {
   role: 'host',
   port: 37149,
@@ -40,7 +48,7 @@ const DEFAULT_STATUS: BridgeStatus = {
   lastFailureReason: null,
   consecutiveFailures: 0,
   lastExtensionMessageAt: null,
-  session: { state: 'linked', pairCode: null, extensionConnected: true },
+  session: { state: 'linked', pairCode: null, extensionConnected: true, ...SESSION_EXTRAS },
   keepAlive: {
     enabled: true,
     intervalMs: 20_000,
@@ -102,6 +110,8 @@ function stubClient(args: {
             session_state: status.session.state,
             pending_pair_code: status.session.pairCode,
             extension_connected: status.session.extensionConnected,
+            unavailable_capabilities: status.session.unavailableCapabilities,
+            platform: status.session.platform,
             last_extension_message_at: status.lastExtensionMessageAt,
           },
           ...(error ? { error } : {}),
@@ -189,6 +199,7 @@ describe('homes_healthcheck tool', () => {
           state: 'pair_pending',
           pairCode: 'QX7T',
           extensionConnected: true,
+          ...SESSION_EXTRAS,
         },
       },
     });
@@ -309,6 +320,7 @@ describe('homes_healthcheck tool', () => {
           state: 'pair_pending',
           pairCode: 'QX7T',
           extensionConnected: true,
+          ...SESSION_EXTRAS,
         },
       },
       fetchHtml: vi.fn().mockRejectedValue(
@@ -439,7 +451,7 @@ describe('homes_healthcheck timeout vs. extension link state', () => {
   it('re-kinds a timeout to session_not_ready and names the pair code when a pair is pending', async () => {
     const client = stubClient({
       status: {
-        session: { state: 'pair_pending', pairCode: '612-757', extensionConnected: true },
+        session: { state: 'pair_pending', pairCode: '612-757', extensionConnected: true, ...SESSION_EXTRAS },
       },
       fetchHtml: transportTimeout(),
     });
@@ -455,7 +467,7 @@ describe('homes_healthcheck timeout vs. extension link state', () => {
   it('re-kinds a timeout to session_not_ready with the "no extension attached" hint when the extension is disconnected', async () => {
     const client = stubClient({
       status: {
-        session: { state: 'extension_disconnected', pairCode: null, extensionConnected: false },
+        session: { state: 'extension_disconnected', pairCode: null, extensionConnected: false, ...SESSION_EXTRAS },
       },
       fetchHtml: transportTimeout(),
     });
@@ -469,7 +481,7 @@ describe('homes_healthcheck timeout vs. extension link state', () => {
   it('re-kinds a timeout to session_not_ready with the "never confirmed a session" hint on no_session', async () => {
     const client = stubClient({
       status: {
-        session: { state: 'no_session', pairCode: null, extensionConnected: true },
+        session: { state: 'no_session', pairCode: null, extensionConnected: true, ...SESSION_EXTRAS },
       },
       fetchHtml: transportTimeout(),
     });
@@ -480,7 +492,7 @@ describe('homes_healthcheck timeout vs. extension link state', () => {
 
   it('keeps kind=timeout and the interact-with-the-tab hint when the link is linked', async () => {
     const client = stubClient({
-      status: { session: { state: 'linked', pairCode: null, extensionConnected: true } },
+      status: { session: { state: 'linked', pairCode: null, extensionConnected: true, ...SESSION_EXTRAS } },
       fetchHtml: transportTimeout(),
     });
     const parsed = await run(client);
@@ -492,7 +504,7 @@ describe('homes_healthcheck timeout vs. extension link state', () => {
     const client = stubClient({
       status: {
         role: null,
-        session: { state: 'not_listening', pairCode: null, extensionConnected: false },
+        session: { state: 'not_listening', pairCode: null, extensionConnected: false, ...SESSION_EXTRAS },
       },
       fetchHtml: transportTimeout(),
     });
@@ -504,7 +516,7 @@ describe('homes_healthcheck timeout vs. extension link state', () => {
   it('does not re-kind a non-timeout error even when a pair is pending', async () => {
     const client = stubClient({
       status: {
-        session: { state: 'pair_pending', pairCode: '612-757', extensionConnected: true },
+        session: { state: 'pair_pending', pairCode: '612-757', extensionConnected: true, ...SESSION_EXTRAS },
       },
       fetchHtml: vi
         .fn()
@@ -520,7 +532,7 @@ describe('homes_healthcheck timeout vs. extension link state', () => {
       const neverSettles = vi.fn(() => new Promise<string>(() => {}));
       const client = stubClient({
         status: {
-          session: { state: 'pair_pending', pairCode: '612-757', extensionConnected: true },
+          session: { state: 'pair_pending', pairCode: '612-757', extensionConnected: true, ...SESSION_EXTRAS },
         },
         fetchHtml: neverSettles,
       });
@@ -543,7 +555,7 @@ describe('homes_healthcheck timeout vs. extension link state', () => {
     try {
       const neverSettles = vi.fn(() => new Promise<string>(() => {}));
       const client = stubClient({
-        status: { session: { state: 'linked', pairCode: null, extensionConnected: true } },
+        status: { session: { state: 'linked', pairCode: null, extensionConnected: true, ...SESSION_EXTRAS } },
         fetchHtml: neverSettles,
       });
       harness = await createTestHarness((server) =>
