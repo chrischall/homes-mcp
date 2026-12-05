@@ -1,31 +1,8 @@
 // Smoke test for the full tool surface. Verifies every homes_* tool is
 // registered and visible over the MCP wire — catches "forgot to wire it
 // up in index.ts" mistakes that the per-tool tests miss.
-import { describe, it, expect, afterAll, vi } from 'vitest';
-import type { HomesClient } from '../src/client.js';
-import { registerSearchTools } from '../src/tools/search.js';
-import { registerPropertyTools } from '../src/tools/properties.js';
-import { registerMortgageTools } from '../src/tools/mortgage.js';
-import { registerCompareTools } from '../src/tools/compare.js';
-import { registerAffordabilityTools } from '../src/tools/affordability.js';
-import { registerPhotosTools } from '../src/tools/photos.js';
-import { registerHealthcheckTools } from '../src/tools/healthcheck.js';
-import { registerHistoryTools } from '../src/tools/history.js';
-import { registerNearbyTools } from '../src/tools/nearby.js';
-import { registerMarketTools } from '../src/tools/market.js';
-import { registerSavedTools } from '../src/tools/saved.js';
-import { registerRentVsBuyTools } from '../src/tools/rent-vs-buy.js';
-import { registerByAddressTools } from '../src/tools/by-address.js';
-import { createSessionRegistry } from '@chrischall/mcp-utils/session';
-import { registerSessionsTools } from '../src/tools/sessions.js';
-import { registerBulkGetTools } from '../src/tools/bulk-get.js';
-import { registerResolveAddressesTools } from '../src/tools/resolve-addresses.js';
-import { createTestHarness } from './helpers.js';
-
-const mockClient = {
-  fetchHtml: vi.fn(),
-  fetchJson: vi.fn(),
-} as unknown as HomesClient;
+import { describe, it, expect } from 'vitest';
+import { servedTools } from './_tools.js';
 
 const EXPECTED_TOOLS = [
   'homes_search_properties',
@@ -51,38 +28,9 @@ const EXPECTED_TOOLS = [
   'homes_resolve_addresses',
 ];
 
-let harness: Awaited<ReturnType<typeof createTestHarness>>;
-afterAll(async () => {
-  if (harness) await harness.close();
-});
-
-// Port resolution moved to the shared readPortEnv('HOMES_WS_PORT', 37149)
-// from @chrischall/mcp-utils (strict integer + 1–65535 range, fallback on
-// anything unparseable) — its semantics are unit-tested upstream in
-// mcp-utils, so the local resolvePort suite is gone with the helper.
-
 describe('tool registration', () => {
   it('registers every advertised homes_* tool', async () => {
-    harness = await createTestHarness((server) => {
-      registerSearchTools(server, mockClient);
-      registerPropertyTools(server, mockClient);
-      registerMortgageTools(server);
-      registerCompareTools(server, mockClient);
-      registerAffordabilityTools(server);
-      registerPhotosTools(server, mockClient);
-      registerHealthcheckTools(server, mockClient);
-      registerHistoryTools(server, mockClient);
-      registerNearbyTools(server, mockClient);
-      registerMarketTools(server, mockClient);
-      registerSavedTools(server, mockClient);
-      registerRentVsBuyTools(server);
-      registerByAddressTools(server, mockClient);
-      registerSessionsTools(server, createSessionRegistry());
-      registerBulkGetTools(server, mockClient);
-      registerResolveAddressesTools(server, mockClient);
-    });
-    const tools = await harness.listTools();
-    const names = tools.map((t) => t.name).sort();
+    const names = (await servedTools()).map((t) => t.name).sort();
     expect(names).toEqual([...EXPECTED_TOOLS].sort());
   });
 });

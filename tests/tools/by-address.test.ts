@@ -22,7 +22,7 @@ import {
   registerByAddressTools,
   resolveOneAddressDeadlined,
 } from '../../src/tools/by-address.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 interface ByAddressResolved {
   url: string;

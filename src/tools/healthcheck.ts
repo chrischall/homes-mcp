@@ -1,10 +1,10 @@
 import {
+  FetchproxyTimeoutError,
   registerBridgeHealthcheckTool,
   withDeadline,
 } from "@chrischall/mcp-utils/fetchproxy";
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { HomesClient } from "../client.js";
-import { FetchproxyTimeoutError } from "../transport-fetchproxy.js";
 
 /**
  * `homes_healthcheck` — round-trip a no-op request through the full bridge

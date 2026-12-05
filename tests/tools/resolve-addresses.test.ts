@@ -16,7 +16,7 @@ import {
   registerResolveAddressesTools,
   RESOLVE_DEADLINE_MS,
 } from '../../src/tools/resolve-addresses.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const mockFetchHtml = vi.fn();
 const mockClient = { fetchHtml: mockFetchHtml } as unknown as HomesClient;

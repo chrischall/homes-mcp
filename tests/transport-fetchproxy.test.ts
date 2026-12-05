@@ -4,7 +4,7 @@
 // start/close lifecycle + the fetch / requestJson / runProbe verb passthroughs
 // are factored into `createFetchproxyTransport`. homes's FetchproxyTransport is
 // now a thin class that delegates to that inner adapter, keeping only the
-// homes-specific pins (port 37149, serverName, homes.com domain,
+// homes-specific pins (no pinned port, serverName, homes.com domain,
 // `defaultSubdomain: 'www'`, `logListening: true`) and the requestJson
 // method-mapping (homes carries the method inside the `init` object; the
 // adapter takes it positionally).
@@ -16,8 +16,8 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   FetchproxyBridgeDownError,
   FetchproxyTimeoutError,
-  FetchproxyTransport,
-} from '../src/transport-fetchproxy.js';
+} from '@chrischall/mcp-utils/fetchproxy';
+import { FetchproxyTransport } from '../src/transport-fetchproxy.js';
 
 type Inner = {
   start: ReturnType<typeof vi.fn>;
@@ -308,7 +308,7 @@ describe('FetchproxyTransport', () => {
     expect(t.status().role).toBeNull();
   });
 
-  it('constructs the inner adapter with port 37149, homes.com domain, defaultSubdomain: www, and logListening', async () => {
+  it('constructs the inner adapter with homes.com domain, defaultSubdomain: www, and logListening, leaving an unset port to fetchproxy', async () => {
     // The adapter owns FetchproxyServer construction; assert homes passes the
     // right pins by capturing createFetchproxyTransport's options.
     const seen: Array<Record<string, unknown>> = [];
@@ -337,10 +337,14 @@ describe('FetchproxyTransport', () => {
     );
 
     new PatchedTransport({ version: '1.2.3' });
+    new PatchedTransport({ version: '1.2.3', port: 40001 });
 
-    expect(seen).toHaveLength(1);
+    expect(seen).toHaveLength(2);
+    // No port given → none pinned, so @fetchproxy/server applies its own
+    // FETCHPROXY_WS_PORT ?? 37149 default (a literal 37149 here defeated it).
+    expect(seen[0]?.port).toBeUndefined();
+    expect(seen[1]?.port).toBe(40001);
     expect(seen[0]).toMatchObject({
-      port: 37149,
       serverName: 'homes-mcp',
       version: '1.2.3',
       domains: ['homes.com'],

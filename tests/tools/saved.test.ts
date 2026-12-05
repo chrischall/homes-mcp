@@ -9,7 +9,7 @@ import {
   registerSavedTools,
 } from '../../src/tools/saved.js';
 import { parseHtml } from '../../src/html.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fx = (n: string) => readFileSync(resolve(__dirname, '../fixtures', n), 'utf8');

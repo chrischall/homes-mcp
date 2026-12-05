@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import type { HomesClient } from '../../src/client.js';
 import { parseNearbyListings, registerNearbyTools } from '../../src/tools/nearby.js';
 import { parseHtml } from '../../src/html.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIX = readFileSync(resolve(__dirname, '../fixtures/nearby-listings.html'), 'utf8');

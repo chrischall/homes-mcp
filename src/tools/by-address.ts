@@ -5,6 +5,7 @@ import {
   FetchproxyTimeoutError,
   withDeadline,
 } from "@chrischall/mcp-utils/fetchproxy";
+import { messageOf } from "@chrischall/mcp-utils";
 import { addressMatch } from "@chrischall/realty-core";
 import {
   HomesHttpError,
@@ -180,7 +181,7 @@ export function isBlockedError(err: unknown): boolean {
  * homes.com. The message carries the client's sign-in / WAF guidance.
  */
 function blockedResult(err: unknown): ByAddressUnresolved {
-  const detail = err instanceof Error ? err.message : String(err);
+  const detail = messageOf(err);
   return {
     resolved: false,
     status: "blocked",

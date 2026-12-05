@@ -4,7 +4,7 @@ import {
   registerRentVsBuyTools,
 } from '../../src/tools/rent-vs-buy.js';
 import { MAX_HORIZON_YEARS, MAX_LOAN_TERM_YEARS } from '@chrischall/realty-core';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 describe('estimateRentVsBuy', () => {
   it('returns horizon-length cumulative arrays', () => {

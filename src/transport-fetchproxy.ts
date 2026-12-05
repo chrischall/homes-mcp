@@ -21,7 +21,7 @@
 //     which the dep populates from the same `serverVersion`.)
 //
 // The verb adapters forward `FetchproxyServerOpts` verbatim, so the homes
-// contract is intact — port 37149, fetchTimeoutMs / revive / keepAlive
+// contract is intact — the fleet bridge port, fetchTimeoutMs / revive / keepAlive
 // defaults from the server (0.10.0: keepAliveIntervalMs default too), and the
 // typed FetchproxyBridgeDownError / FetchproxyTimeoutError thrown straight
 // through on bridge failure.
@@ -39,25 +39,11 @@ import type {
   JsonRequestInit,
 } from './transport.js';
 
-// Re-export the typed errors so consumers (e.g. healthcheck) can keep
-// importing them from this module rather than reaching into the dep.
-// 0.8.0+: `classifyBridgeError` is the canonical discriminator over the
-// typed-error hierarchy — use it instead of a hand-rolled `instanceof`
-// ladder (the parent/subclass ordering is easy to get wrong, and the
-// helper enforces it once at the dep boundary).
-export {
-  FetchproxyBridgeDownError,
-  FetchproxyTimeoutError,
-  FetchproxyProtocolError,
-  FetchproxyHttpError,
-  FetchproxySessionNotReadyError,
-  classifyBridgeError,
-  type BridgeError,
-} from '@chrischall/mcp-utils/fetchproxy';
-
-const DEFAULT_PORT = 37_149;
-
 export interface FetchproxyTransportOptions {
+  /**
+   * Bridge port. Leave it unset to let @fetchproxy/server apply its own
+   * `FETCHPROXY_WS_PORT ?? 37149` default — the port the whole fleet shares.
+   */
   port?: number;
   /** MCP server name announced to the extension. Defaults to 'homes-mcp'. */
   server?: string;
@@ -79,7 +65,9 @@ export class FetchproxyTransport implements HomesTransport {
 
   constructor(opts: FetchproxyTransportOptions) {
     this.inner = createFetchproxyTransport({
-      port: opts.port ?? DEFAULT_PORT,
+      // Unset stays unset: createFetchproxyTransport no longer forwards an
+      // undefined port, so fetchproxy's FETCHPROXY_WS_PORT ?? 37149 applies.
+      port: opts.port,
       serverName: opts.server ?? 'homes-mcp',
       version: opts.version,
       // Subdomains of homes.com (www, photos, etc.) match automatically.

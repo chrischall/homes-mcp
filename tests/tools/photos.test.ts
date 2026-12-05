@@ -5,7 +5,7 @@ import {
   pickListingPhotos,
   registerPhotosTools,
 } from '../../src/tools/photos.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const mockFetchHtml = vi.fn();
 const mockClient = { fetchHtml: mockFetchHtml } as unknown as HomesClient;
