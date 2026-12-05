@@ -67,8 +67,9 @@ src/
                         #   normalizeDate/Dollar/Percent/IntegerLoose/
                         #   DecimalLoose normalizers.
   tools/
-    hints.ts            # `_meta.mint` context-group hints (homeMeta) + withHints,
-                        #   which adds them to the shared registrars' tools
+    hints.ts            # `_meta.mint` context-group hints (homeMeta = mintMeta('home')
+                        #   from @chrischall/mcp-utils/mint) + withHint, which adds one
+                        #   to the realty-core calculators (they take no `_meta` yet)
     search.ts           # homes_search_properties (buildSearchPath +
                         #   path-based property_type/listing_type/sort)
     properties.ts       # homes_get_property (JSON-LD + DOM-side scrape:
@@ -105,8 +106,10 @@ src/
                         #   registerSessionTools from @chrischall/mcp-utils/session
                         #   (registry built via createSessionRegistry in index.ts)
 
-tests/                  # 1:1 mirror of src/, plus tests/helpers.ts harness.
-                        #   All tests mock HomesClient.fetchHtml.
+tests/                  # 1:1 mirror of src/. The contract tests (boot, annotations,
+                        #   mint hints, packaging, version sync) use the
+                        #   @chrischall/mcp-utils/test kit over tests/_tools.ts.
+                        #   All tool tests mock HomesClient.fetchHtml.
 ```
 
 Each `tools/*.ts` file exports `registerXxxTools(server, client)` (or `(server)` for the local-only tools); `src/index.ts` calls all of them.
@@ -114,11 +117,12 @@ Each `tools/*.ts` file exports `registerXxxTools(server, client)` (or `(server)`
 ## Commands
 
 ```bash
-npm run build          # tsc --noEmit + esbuild bundle → dist/bundle.js
-npm test               # tsc typecheck + vitest, mocked transport, no network
+npm run build          # tsc --noEmit + mcp-utils-bundle → dist/bundle.js
+npm test               # typecheck (src + tests) then vitest, mocked transport, no network
 npm run test:watch
-npm run test:coverage  # tsc typecheck + v8 coverage, no thresholds
-npx tsc --noEmit       # typecheck only
+npm run test:coverage  # typecheck + v8 coverage, no thresholds
+npm run typecheck      # typecheck src + tests (tsconfig.test.json)
+npm run skills:check   # generated SKILL.md sections match the built server (after build)
 node dist/bundle.js    # launch the MCP server over stdio (also opens WS)
 ```
 
@@ -129,7 +133,8 @@ No env vars required. Auth lives in the user's signed-in homes.com tab via the C
 Optional:
 
 ```
-HOMES_WS_PORT=37149          # override the fetchproxy WebSocket port
+HOMES_WS_PORT=<port>         # override the fetchproxy WebSocket port
+                             #   (unset: FETCHPROXY_WS_PORT ?? 37149)
 HOMES_COMMUNITIES_FILE=…     # path to a JSON array of community names
                              #   overriding the default feature vocabulary
                              #   (src/features.ts::loadCommunities)
@@ -170,37 +175,13 @@ HOMES_COMMUNITIES_FILE=…     # path to a JSON array of community names
 - **Sign-in detection.** `src/client.ts::throwIfSignInPage` flags `/sign-in` URL redirects and the AWS WAF challenge interstitial (body matches both `awswaf.com` AND `challenge.js` AND body < 80 KB). CoStar (homes.com's parent) sits behind AWS WAF.
 - **Rental data gap.** homes.com does NOT publish rental estimates — no `rent_zestimate` analogue on detail pages, no comparable-rentals widget, no "Estimated Rent" range. The for-rent search URL space exists (`/homes-for-rent/`, `/<type>-for-rent/`) but only lists rental listings; it doesn't impute rent for an arbitrary sale listing. `homes_estimate_rent_vs_buy` therefore requires the caller to supply `monthly_rent` directly. For a rent estimate to plug in, use a sibling MCP: `zillow_get_property` carries `rent_zestimate`, and `redfin_get_comparable_rentals` returns rental comps. (Issue #28 feasibility investigation outcome.)
 
-## Publishing constraints
+## Publishing and versioning
 
-The MCP Registry's [server.schema.json](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json) caps `server.json`'s `description` at **100 characters**. Values over that fail `mcp-publisher publish` with HTTP 422 (`validation failed: expected length <= 100, location: body.description`). The other description fields (`manifest.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`) have no published length constraint and can stay longer.
+The `server.json` 100-char description limit, the version-carrying files and
+the release flow are in `chrischall/workflows` `docs/fleet-conventions.md`
+(release-please owns versions; `tests/version-sync.test.ts` checks the
+release-please `extra-files`, including `src/index.ts`'s `VERSION`).
 
-Sanity-check before committing a description change:
-
-```bash
-jq -r '.description | length' server.json
-```
-
-## Versioning
-
-Version appears in SEVEN places — all must match. `release-please-config.json` registers them as `extra-files` and bumps them in one PR per release:
-
-1. `package.json` → `"version"`
-2. `package-lock.json` → kept in sync by `npm install --package-lock-only`
-3. `src/index.ts` → `VERSION` const (annotated with `// x-release-please-version`) + startup banner
-4. `manifest.json` → `"version"`
-5. `server.json` → `"version"` and `packages[].version`
-6. `.claude-plugin/plugin.json` → `"version"`
-7. `.claude-plugin/marketplace.json` → `metadata.version` + `plugins[].version`
-
-### Release flow
-
-Commits land on `main` via PR. release-please (`.github/workflows/release-please.yml`) opens or updates a release PR whenever Conventional-Commit messages (`feat:`, `fix:`, etc.) accumulate. Merging the release PR creates the tag and a GitHub Release; the `publish` job then packs `.mcpb` + `.skill`, publishes to npm with provenance, and pushes to the MCP Registry.
-
-### Important
-
-Do NOT manually bump versions or create tags unless the user explicitly asks. release-please owns versioning.
-
-<!-- pr-workflow:v3 -->
 ## Pull requests & release notes
 
 Fleet policy — Conventional-Commit PR titles, labels, the auto-review /
@@ -217,4 +198,3 @@ write-verification, transport archetypes, testing traps) live in
 - Don't add IP-rotation or TLS-impersonation libraries. The whole design is "every request rides the user's own browser session via fetchproxy." Adding cycletls / curl-impersonate / Playwright would replace that with a separate stand-in identity — which both defeats the design and adds engineering surface.
 - Don't paste cookies or env-configure auth. Auth lives in the browser.
 - Don't register tools that can't be tested against a mock `HomesClient`. All tool logic should be behind `fetchHtml` so tests can drive it without a real WS.
-- Don't bump versions speculatively. release-please owns that.
