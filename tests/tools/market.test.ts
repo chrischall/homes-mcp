@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import type { HomesClient } from '../../src/client.js';
 import { computeMarketSummary, registerMarketTools } from '../../src/tools/market.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SOLD = readFileSync(resolve(__dirname, '../fixtures/sold-page.html'), 'utf8');

@@ -11,7 +11,7 @@ import {
   registerPropertyTools,
 } from '../../src/tools/properties.js';
 import { extractJsonLd } from '../../src/page-state.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const mockFetchHtml = vi.fn();
 const mockClient = { fetchHtml: mockFetchHtml } as unknown as HomesClient;

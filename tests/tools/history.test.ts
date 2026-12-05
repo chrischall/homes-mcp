@@ -12,7 +12,7 @@ import {
   registerHistoryTools,
 } from '../../src/tools/history.js';
 import { parseHtml } from '../../src/html.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FULL = readFileSync(resolve(__dirname, '../fixtures/history-full.html'), 'utf8');

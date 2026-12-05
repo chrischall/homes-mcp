@@ -6,7 +6,7 @@ import {
 import type { HomesClient } from '../../src/client.js';
 import { registerByAddressTools } from '../../src/tools/by-address.js';
 import { registerResolveAddressesTools } from '../../src/tools/resolve-addresses.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 /**
  * Parity contract for the resolver rungs.

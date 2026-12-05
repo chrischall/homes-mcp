@@ -1,7 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { registerMortgageTools } from '../../src/tools/mortgage.js';
 import { MAX_LOAN_TERM_YEARS } from '@chrischall/realty-core';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 let harness: Awaited<ReturnType<typeof createTestHarness>>;
 afterAll(async () => {

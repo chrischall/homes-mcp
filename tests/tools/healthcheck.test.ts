@@ -22,7 +22,7 @@ import type {
   BridgeProbeResult,
   BridgeStatus,
 } from '../../src/transport.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 // A full @fetchproxy/server 2.5.0 `bridgeHealth()` snapshot — `BridgeStatus`
 // is that shape verbatim, so the stub carries the `session` block the

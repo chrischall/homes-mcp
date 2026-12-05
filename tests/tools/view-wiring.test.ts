@@ -13,7 +13,7 @@ import { registerCompareTools } from '../../src/tools/compare.js';
 import { registerBulkGetTools } from '../../src/tools/bulk-get.js';
 import { registerMarketTools } from '../../src/tools/market.js';
 import { registerPhotosTools } from '../../src/tools/photos.js';
-import { createTestHarness, parseToolResult } from '../helpers.js';
+import { createTestHarness, parseToolResult } from '@chrischall/mcp-utils/test';
 
 const mockFetchHtml = vi.fn();
 const mockClient = { fetchHtml: mockFetchHtml } as unknown as HomesClient;

@@ -1,26 +1,22 @@
-// Invariant: the Claude Code plugin manifest points at its MCP server
-// config under `mcpServers`, the key Claude Code actually reads. An
-// `mcp` key is an unknown field that Claude Code ignores at load time
-// (`claude plugin validate` warns "Unknown field 'mcp'"); it only ever
-// worked here because ./.mcp.json is the default location anyway.
+// Publish-time invariants (package.json / plugin.json / .mcp.json /
+// server.json / the mcpb manifest schema) and the manifest/README tool roster,
+// from the mcp-utils /test kit. plugin.json must declare its MCP config under
+// `mcpServers` — an `mcp` key is silently ignored by Claude Code.
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { checkManifestRoster, checkPackaging } from '@chrischall/mcp-utils/test';
+import { servedTools } from './_tools.js';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const plugin = JSON.parse(
-  readFileSync(join(ROOT, '.claude-plugin', 'plugin.json'), 'utf8'),
-) as Record<string, unknown>;
+const ROOT = join(import.meta.dirname, '..');
 
-describe('plugin.json', () => {
-  it('declares its MCP config under `mcpServers`, not the ignored `mcp` key', () => {
-    expect(plugin).not.toHaveProperty('mcp');
-    expect(plugin.mcpServers).toBe('./.mcp.json');
+describe('packaging', () => {
+  it('passes the fleet packaging checks', () => {
+    expect(checkPackaging({ root: ROOT })).toEqual([]);
   });
 
-  it('points `mcpServers` at a file that exists', () => {
-    expect(typeof plugin.mcpServers).toBe('string');
-    expect(existsSync(join(ROOT, plugin.mcpServers as string))).toBe(true);
+  it('manifest.json and the README name exactly the served tools', async () => {
+    expect(
+      checkManifestRoster({ root: ROOT, registered: await servedTools(), readme: true, prefix: 'homes' }),
+    ).toEqual([]);
   });
 });
