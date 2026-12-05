@@ -69,7 +69,7 @@ const EXPECTED_INTENT: Record<string, string> = {
   homes_calculate_mortgage: 'other',
   homes_calculate_affordability: 'other',
   homes_estimate_rent_vs_buy: 'other',
-  homes_get_session_context: 'lookup',
+  homes_get_session_context: 'other',
   homes_register_session: 'other',
   homes_set_active_session: 'other',
 };

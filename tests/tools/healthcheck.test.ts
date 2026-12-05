@@ -17,7 +17,7 @@ import {
   FetchproxyProtocolError,
   FetchproxySessionNotReadyError,
   FetchproxyTimeoutError,
-} from '../../src/transport-fetchproxy.js';
+} from '@chrischall/mcp-utils/fetchproxy';
 import type {
   BridgeProbeResult,
   BridgeStatus,

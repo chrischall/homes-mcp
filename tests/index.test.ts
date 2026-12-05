@@ -56,9 +56,9 @@ afterAll(async () => {
   if (harness) await harness.close();
 });
 
-// Port resolution moved to the shared readPortEnv('HOMES_WS_PORT', 37149)
-// from @chrischall/mcp-utils (strict integer + 1–65535 range, fallback on
-// anything unparseable) — its semantics are unit-tested upstream in
+// Port resolution moved to the shared readPortEnv('HOMES_WS_PORT')
+// from @chrischall/mcp-utils (strict integer + 1–65535 range, undefined on
+// anything unparseable, leaving the default to @fetchproxy/server) — its semantics are unit-tested upstream in
 // mcp-utils, so the local resolvePort suite is gone with the helper.
 
 describe('tool registration', () => {
