@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.2.1](https://github.com/chrischall/homes-mcp/compare/v2.2.0...v2.2.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* adopt mcp-utils 3.13 shared kit (brief view, mint hints, bridge port) ([#299](https://github.com/chrischall/homes-mcp/issues/299)) ([cb2597f](https://github.com/chrischall/homes-mcp/commit/cb2597f6cb08a3657debda78a99aa8b93d360310))
+* **deps:** bump cross-spawn ([#298](https://github.com/chrischall/homes-mcp/issues/298)) ([f312158](https://github.com/chrischall/homes-mcp/commit/f312158171483818dba12c0387ba2db2e78f0aaf))
+* **deps:** bump mcp-utils to 3.13.1 and address 3.13 kit review follow-ups ([#301](https://github.com/chrischall/homes-mcp/issues/301)) ([b39c5be](https://github.com/chrischall/homes-mcp/commit/b39c5be53c6e8f56a48775e7008f776f9873ee3c)), closes [#300](https://github.com/chrischall/homes-mcp/issues/300)
+* **deps:** bump mcp-utils to 3.13.2 and regenerate skill sections ([#302](https://github.com/chrischall/homes-mcp/issues/302)) ([2b67c0c](https://github.com/chrischall/homes-mcp/commit/2b67c0c05665088603d90a9ef7b30c013601a208))
+* **deps:** bump node-html-parser ([#303](https://github.com/chrischall/homes-mcp/issues/303)) ([ed362b0](https://github.com/chrischall/homes-mcp/commit/ed362b0301b0dad2ca63e71439802e8f4dbaea4f))
+* **deps:** bump the production-dependencies group with 2 updates ([#290](https://github.com/chrischall/homes-mcp/issues/290)) ([6a6b6b4](https://github.com/chrischall/homes-mcp/commit/6a6b6b497d740d80d5c4738546714d9db329bc23))
+* **deps:** bump the production-dependencies group with 2 updates ([#292](https://github.com/chrischall/homes-mcp/issues/292)) ([ccc7a49](https://github.com/chrischall/homes-mcp/commit/ccc7a490fae68eab366c6dac0f96db786b979e68))
+
 ## [2.2.0](https://github.com/chrischall/homes-mcp/compare/v2.1.11...v2.2.0) (2026-11-04)
 
 
