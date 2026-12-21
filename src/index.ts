@@ -36,7 +36,7 @@ import { registerSessionsTools } from './tools/sessions.js';
 import { registerBulkGetTools } from './tools/bulk-get.js';
 import { registerResolveAddressesTools } from './tools/resolve-addresses.js';
 
-const VERSION = '2.2.0'; // x-release-please-version
+const VERSION = '2.2.1'; // x-release-please-version
 
 // Shared strict port parser: integer 1–65535, or undefined on anything
 // unset/unparseable. Unset leaves the port to @fetchproxy/server
