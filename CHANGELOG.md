@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.2](https://github.com/chrischall/homes-mcp/compare/v2.2.1...v2.2.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.1 ([#311](https://github.com/chrischall/homes-mcp/issues/311)) ([0c4299e](https://github.com/chrischall/homes-mcp/commit/0c4299e0b587b4c8845bb2125d4860cbecd8c527))
+
 ## [2.2.1](https://github.com/chrischall/homes-mcp/compare/v2.2.0...v2.2.1) (2026-12-21)
 
 
