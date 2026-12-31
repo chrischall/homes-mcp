@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.2.3](https://github.com/chrischall/homes-mcp/compare/v2.2.2...v2.2.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.2 and fetchproxy to 3.10.1 ([#315](https://github.com/chrischall/homes-mcp/issues/315)) ([3149073](https://github.com/chrischall/homes-mcp/commit/31490731308715937665153e4f1891fbe9788a5c))
+* **deps:** bump the production-dependencies group with 2 updates ([#313](https://github.com/chrischall/homes-mcp/issues/313)) ([543e8cb](https://github.com/chrischall/homes-mcp/commit/543e8cb2317e97865392ec2e61c298ebe6a1a960))
+
 ## [2.2.2](https://github.com/chrischall/homes-mcp/compare/v2.2.1...v2.2.2) (2026-12-23)
 
 
